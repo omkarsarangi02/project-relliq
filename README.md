@@ -339,6 +339,10 @@ project-relliq/
 │   │   ├── validator.py                   # Automated 4-modality dataset QA validator
 │   │   └── dataset_packager.py            # Packaging & handoff doc generator
 │   └── cli.py                             # Unified CLI interface (relliq)
+├── standalone-generator/                  # Standalone 3D-to-2D script workflow
+│   ├── generate_debris_assets.py          # Blender headless 3D CAD asset generator
+│   ├── composite_sensor_feed.py           # 2D sensor compositor script
+│   └── clahe_processor.py                 # Multi-spectral CLAHE preprocessor
 ├── docs/
 │   └── assets/                            # Documentation figures and preview images
 ├── ML_ASSETS/
