@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relliq"
+version = "1.0.0"
+description = "4-Modality Synthetic SSA Sensor Data Generation Engine for Orbital Space Debris and Satellite Tracking"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Project Relliq Contributors" }
+]
+keywords = [
+    "space-situational-awareness",
+    "synthetic-data",
+    "orbital-mechanics",
+    "computer-vision",
+    "multimodal-dataset",
+    "lidar",
+    "radar",
+    "thermal-lwir",
+    "astrometry",
+    "gaia-dr3",
+    "yolo11-obb"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Physics",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12"
+]
+dependencies = [
+    "numpy>=1.24.0",
+    "opencv-python>=4.8.0",
+    "scipy>=1.10.0",
+    "matplotlib>=3.7.0",
+    "pyyaml>=6.0",
+    "ultralytics>=8.0.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0"
+]
+
+[project.scripts]
+relliq = "relliq.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["relliq*"]

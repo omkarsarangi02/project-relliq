@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Relliq: Operational Space Situational Awareness Mission Control</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #080b11;
+            --bg-card: #0f1523;
+            --bg-elevated: #161e31;
+            --border-color: #232d46;
+            --text-primary: #f0f4fc;
+            --text-secondary: #8c9cb8;
+            --accent-cyan: #00d2ff;
+            --accent-blue: #3a7bd5;
+            --accent-amber: #ffaa00;
+            --accent-red: #ff3366;
+            --accent-green: #00e676;
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .badge-live {
+            background: rgba(0, 230, 118, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title h1 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .header-meta {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 20px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr 380px;
+            gap: 18px;
+            padding: 18px 28px;
+            flex: 1;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .panel-header h2 {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--accent-cyan);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Center Sensor Viewport */
+        .viewport-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .modality-tabs {
+            display: flex;
+            gap: 8px;
+            background: var(--bg-elevated);
+            padding: 4px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: var(--font-main);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .display-stage {
+            background: #000000;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            height: 480px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .hud-overlay {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent-cyan);
+            background: rgba(8, 11, 17, 0.85);
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            line-height: 1.6;
+        }
+
+        /* Right Telemetry & CDM */
+        .cdm-alert-box {
+            background: rgba(255, 51, 102, 0.08);
+            border: 1px solid var(--accent-red);
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cdm-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-red);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .data-table td {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(35, 45, 70, 0.5);
+        }
+
+        .data-table td:last-child {
+            text-align: right;
+            color: var(--accent-cyan);
+        }
+
+        .timeline-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 6px;
+        }
+
+        .btn-play {
+            background: var(--accent-cyan);
+            color: var(--bg-deep);
+            border: none;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .slider {
+            flex: 1;
+            accent-color: var(--accent-cyan);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <span class="badge-live">ISRO SSA Live</span>
+            <h1>Project Relliq: Real-Time Multi-Modal Space Surveillance Control</h1>
+        </div>
+        <div class="header-meta">
+            <span>OBSERVATORY: MOUNT ABU (24.65° N, 72.78° E)</span>
+            <span>TARGET: ISRO PSLV-PS4 ROCKET BODY</span>
+            <span>STANDARD: CCSDS 508.0-B-1</span>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        
+        <!-- Left: Astrometry & Telescope Tracking -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>1. Astrometric Mount</h2>
+            </div>
+            
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Pointing RA (α0)</div>
+                    <div class="stat-value" id="disp-ra">280.0000°</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Pointing Dec (δ0)</div>
+                    <div class="stat-value" id="disp-dec">-22.0000°</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Tracking Mode</div>
+                    <div class="stat-value" id="disp-mode">Rate Tracking</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Moffat Seeing</div>
+                    <div class="stat-value">2.2 px (FWHM)</div>
+                </div>
+            </div>
+
+            <div class="panel-header" style="margin-top: 10px;">
+                <h2>2. Edge Inferencing</h2>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Hardware Target</div>
+                    <div class="stat-value">Jetson Orin Nano</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Quantization</div>
+                    <div class="stat-value" style="color: var(--accent-green);">INT8 TensorRT</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Inference Latency</div>
+                    <div class="stat-value" style="color: var(--accent-cyan);">6.4 ms</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Throughput</div>
+                    <div class="stat-value">156.2 FPS</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center: Multi-Modal Sensor Viewport -->
+        <div class="viewport-container">
+            <div class="modality-tabs">
+                <button class="tab-btn active" onclick="switchModality('optical')">Visible Optical (PSF/Streak)</button>
+                <button class="tab-btn" onclick="switchModality('thermal')">Thermal LWIR (14-bit FPN)</button>
+                <button class="tab-btn" onclick="switchModality('radar')">X-Band Radar (Range-Doppler)</button>
+                <button class="tab-btn" onclick="switchModality('lidar')">3D LiDAR Point Cloud</button>
+            </div>
+
+            <div class="display-stage" id="stage">
+                <canvas id="viewCanvas" width="640" height="640" style="max-height: 100%; max-width: 100%; object-fit: contain;"></canvas>
+                <div class="hud-overlay" id="hud">
+                    MODALITY: VISIBLE OPTICAL (0.57° FOV)<br>
+                    SHUTTER: 32-STEP CYCLES MOTION BLUR<br>
+                    OBB: [0.705, 0.594, 0.542, 0.009, 18.9°]<br>
+                    CONFIDENCE: 98.4%
+                </div>
+            </div>
+
+            <div class="timeline-controls">
+                <button class="btn-play" id="playBtn" onclick="togglePlay()">PAUSE</button>
+                <input type="range" class="slider" id="timeSlider" min="0" max="3" value="0" step="1" oninput="updateFrame(this.value)">
+                <span style="font-family: var(--font-mono); font-size: 12px;" id="timeLabel">t = 0.00 s (Frame 1/4)</span>
+            </div>
+        </div>
+
+        <!-- Right: IOD Ephemeris & Conjunction Data Message -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>3. Gauss IOD Elements</h2>
+            </div>
+            <table class="data-table">
+                <tr><td>Semi-Major Axis (a)</td><td id="elem-a">6924.8 km</td></tr>
+                <tr><td>Eccentricity (e)</td><td id="elem-e">0.0014</td></tr>
+                <tr><td>Inclination (i)</td><td id="elem-i">58.54°</td></tr>
+                <tr><td>RAAN (Ω)</td><td id="elem-raan">85.69°</td></tr>
+                <tr><td>Arg of Perigee (ω)</td><td id="elem-argp">206.05°</td></tr>
+                <tr><td>True Anomaly (ν)</td><td id="elem-nu">359.99°</td></tr>
+            </table>
+
+            <div class="panel-header" style="margin-top: 8px;">
+                <h2>4. Conjunction Data Message</h2>
+            </div>
+            <div class="cdm-alert-box">
+                <div class="cdm-title">
+                    <span>THREAT STATUS: CRITICAL</span>
+                    <span style="font-size: 10px; opacity: 0.8;">TCA: +14.2s</span>
+                </div>
+                <table class="data-table">
+                    <tr><td>Miss Distance</td><td style="color: var(--accent-red); font-weight: 700;">124.7 m</td></tr>
+                    <tr><td>Relative Velocity</td><td>7.54 km/s</td></tr>
+                    <tr><td>Collision Prob (Pc)</td><td style="color: var(--accent-red);">1.74 × 10⁻³</td></tr>
+                    <tr><td>Action Required</td><td style="color: var(--accent-amber);">CAM Maneuver Plan</td></tr>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentModality = 'optical';
+        let currentFrame = 0;
+        let isPlaying = true;
+        const canvas = document.getElementById('viewCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function drawFeed() {
+            ctx.fillStyle = '#0a0e17';
+            ctx.fillRect(0, 0, 640, 640);
+
+            if (currentModality === 'optical') {
+                // Draw starfield
+                ctx.fillStyle = '#ffffff';
+                for (let i = 0; i < 70; i++) {
+                    let sx = (Math.sin(i * 123.4) * 0.5 + 0.5) * 640;
+                    let sy = (Math.cos(i * 567.8) * 0.5 + 0.5) * 640;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, Math.random() * 1.5 + 0.5, 0, 2*Math.PI);
+                    ctx.fill();
+                }
+
+                // Draw Debris Streak
+                let startX = 220 + currentFrame * 35;
+                let startY = 240 + currentFrame * 22;
+                let endX = startX + 160;
+                let endY = startY + 54;
+
+                ctx.strokeStyle = '#00d2ff';
+                ctx.lineWidth = 2.5;
+                ctx.shadowColor = '#00d2ff';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Draw YOLO11-OBB box
+                ctx.strokeStyle = '#00e676';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(startX - 6, startY - 8, 172, 70);
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#00e676';
+                ctx.font = '10px JetBrains Mono';
+                ctx.fillText('0: ISRO_PS4_STREAK 0.98', startX - 6, startY - 12);
+
+            } else if (currentModality === 'thermal') {
+                // Draw Thermal FPN Background
+                for (let y = 0; y < 640; y += 4) {
+                    ctx.fillStyle = (y % 8 === 0) ? '#121824' : '#0e131d';
+                    ctx.fillRect(0, y, 640, 4);
+                }
+
+                // Diffuse Thermal Blob
+                let cx = 300 + currentFrame * 35;
+                let cy = 267 + currentFrame * 22;
+                let grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 24);
+                grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+                grad.addColorStop(0.5, 'rgba(255, 170, 0, 0.45)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 24, 0, 2*Math.PI);
+                ctx.fill();
+
+            } else if (currentModality === 'radar') {
+                // Draw Range Doppler Heatmap
+                for (let x = 0; x < 640; x += 16) {
+                    for (let y = 0; y < 640; y += 16) {
+                        let n = Math.random();
+                        ctx.fillStyle = `rgb(${n*60}, ${n*20}, ${n*80})`;
+                        ctx.fillRect(x, y, 16, 16);
+                    }
+                }
+                // Target Peak
+                let px = 320 - currentFrame * 12;
+                let py = 210 + currentFrame * 8;
+                let radGrad = ctx.createRadialGradient(px, py, 2, px, py, 32);
+                radGrad.addColorStop(0, '#ffffff');
+                radGrad.addColorStop(0.3, '#ff3366');
+                radGrad.addColorStop(0.8, '#ffaa00');
+                radGrad.addColorStop(1, 'transparent');
+                ctx.fillStyle = radGrad;
+                ctx.beginPath();
+                ctx.arc(px, py, 32, 0, 2*Math.PI);
+                ctx.fill();
+
+            } else if (currentModality === 'lidar') {
+                // 3D Point Cloud
+                ctx.fillStyle = '#00e676';
+                let baseZ = 4800;
+                for (let i = 0; i < 180; i++) {
+                    let rx = 320 + (Math.sin(i * 0.4) * 45) + (Math.random() - 0.5) * 8;
+                    let ry = 300 + (Math.cos(i * 0.4) * 45) + (Math.random() - 0.5) * 8;
+                    ctx.fillRect(rx, ry, 2, 2);
+                }
+                ctx.strokeStyle = '#00e676';
+                ctx.strokeRect(270, 250, 100, 100);
+            }
+        }
+
+        function switchModality(mod) {
+            currentModality = mod;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            drawFeed();
+        }
+
+        function updateFrame(val) {
+            currentFrame = parseInt(val);
+            document.getElementById('timeLabel').innerText = `t = ${(currentFrame * 2.5).toFixed(2)} s (Frame ${currentFrame+1}/4)`;
+            drawFeed();
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            document.getElementById('playBtn').innerText = isPlaying ? 'PAUSE' : 'PLAY';
+        }
+
+        setInterval(() => {
+            if (isPlaying) {
+                currentFrame = (currentFrame + 1) % 4;
+                document.getElementById('timeSlider').value = currentFrame;
+                updateFrame(currentFrame);
+            }
+        }, 1200);
+
+        drawFeed();
+    </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# OS specific files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# LaTeX build outputs and source manuals (internal docs)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.tex
+*.pdf
+
+# Local large binary tools
+bin/
+*.exe
+
+# Temporary files & working directories
+temp_debris/
+test_out/
+test_verify_dataset/
+*.tmp
+
+# Large generated dataset outputs (do not commit raw generated 5800+ image frames)
+# Keep directory structure and sample assets intact
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/optical/data/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/optical/labels/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/optical/labels_obb/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/thermal/data/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/thermal/labels/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/thermal/labels_obb/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/lidar/data/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/lidar/labels/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/radar/data/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/radar/labels/
+ML_ASSETS/dataset/Multimodal_Fusion_Dataset/metadata/
+
+# ==============================================================================
+# Internal Team Documentation & Agent Workflows (Private / Internal Only)
+# ==============================================================================
+graphify-out/
+.graphifyignore
+.agents/
+handoff.md
+handoff*.md
