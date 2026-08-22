@@ -20,8 +20,17 @@
 
 Real orbital sensor data for space debris and inactive satellites is extremely scarce. Most operational observational data is classified, unreleased, or degraded by harsh lighting conditions, sensor saturation, and atmospheric seeing.
 
-This repository provides the complete, reproducible **Project Relliq Synthetic Data Generation Engine**. It models space environment physics, astrometric catalog backgrounds, and multi-sensor instrumental artifacts to generate time-synchronized datasets across four modalities:
+This repository provides the complete, reproducible **Project Relliq Synthetic Data Generation Engine**. It models space environment physics, astrometric catalog backgrounds, and multi-sensor instrumental artifacts across a **Dual-Track Simulation Architecture**:
 
+1. **Track 1: Blender Cycles 3D Physics Engine**: Headless Blender Cycles ray-tracer executing 32-step sub-frame motion shutter integration over procedural ISRO CAD models (PSLV PS4, Cartosat-2, GSAT) and Cook-Torrance PBR materials (Gold/Silver Kapton MLI, solar silicon normal maps).
+2. **Track 2: High-Throughput Kinematics Engine (NumPy + OpenCV)**: Fast multi-threaded batch generator synthesizing thousands of multi-modal frames with sub-millisecond per-frame latency for large-scale training.
+
+### Why Blender is Decoupled
+Full 3D Cycles ray-tracing with sub-frame motion blur requires 1 to 3 seconds per frame. Decoupling the architecture allows researchers to choose:
+- Run **Track 1 (Blender)** when maximum photorealism, specular glints, and geometric self-shadowing are needed.
+- Run **Track 2 (NumPy + OpenCV)** to generate 5,800+ synchronized frames in minutes on CPU/GPU without needing Blender installed.
+
+The engine generates time-synchronized datasets across four modalities:
 1. **Visible Optical Sensors**: Astrometric starfields with $J_2$-perturbed orbital motion streaks, Moffat atmospheric seeing point spread functions, blooming, and CMOS noise.
 2. **Thermal Infrared (8 to 14 µm LWIR)**: 14-bit radiometric digital numbers with Planck blackbody self-emission, orbital eclipse thermal transitions, and microbolometer column fixed pattern noise.
 3. **Spaceborne 3D LiDAR**: Pulsed Time-of-Flight (ToF) binary point clouds with range timing jitter, surface material reflectivity, and 3D bounding boxes.
@@ -54,13 +63,19 @@ The engine generates time-synchronized frames across all four modalities for eve
 
 ```mermaid
 flowchart TD
-    A[Orbital Kinematics Engine\nJ2 Perturbations + Euler Tumbling Dynamics] --> B[Astrophysics & Sensor Modeling]
-    
+    subgraph INPUTS [Dual-Track Generation Inputs]
+        T1[Track 1: Blender Cycles 3D Engine\nISRO CADs + PBR Kapton MLI + 32-step Motion Blur]
+        T2[Track 2: High-Throughput Kinematics Engine\nJ2 Propagator + Euler Tumbling Dynamics]
+    end
+
+    T1 --> ORCH[Multimodal Orchestrator]
+    T2 --> SENSORS
+
     subgraph SENSORS [4-Modality Sensor Generation Pipeline]
-        B --> C[Visible Optical Engine\nGaia DR3 Starfield + Moffat Seeing PSF + CMOS Noise]
-        B --> D[Thermal LWIR Engine\nPlanck Blackbody 14-Bit Radiance + FPN Striping]
-        B --> E[Spaceborne LiDAR Engine\n1064nm ToF Point Clouds + Range Jitter + Reflectivity]
-        B --> F[Spaceborne Radar Engine\n10 GHz X-Band Range-Doppler Matrix + Clutter]
+        ORCH --> C[Visible Optical Engine\nGaia DR3 Starfield + Moffat Seeing PSF + CMOS Noise]
+        ORCH --> D[Thermal LWIR Engine\nPlanck Blackbody 14-Bit Radiance + FPN Striping]
+        ORCH --> E[Spaceborne LiDAR Engine\n1064nm ToF Point Clouds + Range Jitter + Reflectivity]
+        ORCH --> F[Spaceborne Radar Engine\n10 GHz X-Band Range-Doppler Matrix + Clutter]
     end
 
     C --> G[Dataset Packager & Synchronized Manifest]
@@ -134,14 +149,15 @@ The generator includes physically scaled geometry models, surface materials, and
 ## Quick Start
 
 ### Prerequisites
-- Python 3.10, 3.11, or 3.12
-- Standard scientific Python packages (`numpy`, `opencv-python`, `scipy`, `matplotlib`, `pyyaml`, `ultralytics`)
+- **Python**: 3.10, 3.11, or 3.12
+- **Core Dependencies**: `opencv-python>=4.8.0`, `numpy>=1.24.0`, `scipy>=1.10.0`, `matplotlib>=3.7.0`, `pyyaml>=6.0`, `ultralytics>=8.0.0`
+- **Blender (Optional)**: Blender 4.2+ or 5.1 (Only required if you want to execute Track 1 for headless 3D Cycles CAD rendering; Track 2 runs completely standalone in pure Python).
 
 ### Installation
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/project-relliq.git
+git clone https://github.com/omkarsarangi02/project-relliq.git
 cd project-relliq
 
 # 2. Create and activate a virtual environment
@@ -167,28 +183,39 @@ relliq info
 
 The unified `relliq` command line interface controls all data synthesis, astrometry queries, and dataset QA validation.
 
-### 1. Generate Stratified Multi-Modal Dataset
+### 1. High-Throughput Stratified Dataset Generation (Track 2: Pure NumPy + OpenCV)
 Synthesizes a synchronized 4-modality dataset sampled evenly across all factor buckets (flares, thermal states, sizes, illuminations, and zero-object negative frames):
 
 ```bash
 relliq generate-dataset --samples 100 --output ./ML_ASSETS/dataset/Multimodal_Fusion_Dataset
 ```
 
-### 2. Generate Sequential Multi-Frame Trajectory Dataset
+### 2. High-Throughput Sequential Trajectory Dataset (Track 2)
 Generates 5,800 or more sequential frames across multi-temporal passes with 100% physical trajectory continuity ($t_0, t_1, t_2, t_3, \dots$):
 
 ```bash
 relliq generate-sequential --target 5800 --workers 8 --output ./ML_ASSETS/dataset/Multimodal_Fusion_Dataset
 ```
 
-### 3. Validate Dataset Integrity and Labels
+### 3. Multi-Modal Compositing from 3D Blender Renders (Track 1: Blender 3D Track)
+If you rendered high-fidelity 3D CAD frames in Blender (e.g. into `./temp_debris`), synthesize them into the synchronized 4-modality dataset:
+
+```bash
+# Optional: Render 3D passes in headless Blender first:
+# blender -b -P standalone-generator/generate_debris_assets.py -- 50
+
+# Composite 3D renders into synchronized 4-modality dataset:
+relliq generate-multimodal --temp-dir ./temp_debris --output ./ML_ASSETS/dataset/Multimodal_Fusion_Dataset
+```
+
+### 4. Validate Dataset Integrity and Labels
 Runs automated QA validation across all four modalities, checking file integrity, label bounds, and master manifest synchronization:
 
 ```bash
 relliq validate-multimodal --dataset ./ML_ASSETS/dataset/Multimodal_Fusion_Dataset
 ```
 
-### 4. Test Gaia DR3 Astrometric Starfields
+### 5. Test Gaia DR3 Astrometric Starfields
 Queries the live or synthetic Gaia DR3 starfield and renders an authentic observation frame with Moffat seeing PSF:
 
 ```bash
@@ -199,7 +226,7 @@ relliq astrometry --ra 280.0 --dec -22.0 --mode sidereal --output ./ML_ASSETS/ga
 relliq astrometry --ra 280.0 --dec -22.0 --mode rate_tracking --output ./ML_ASSETS/gaia_rate_tracking.png
 ```
 
-### 5. Multi-Spectral CLAHE Enhancement
+### 6. Multi-Spectral CLAHE Enhancement
 Applies Contrast Limited Adaptive Histogram Equalization to surface sub-pixel, low-contrast debris signals:
 
 ```bash

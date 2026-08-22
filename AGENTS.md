@@ -6,6 +6,11 @@ This file provides architectural context, commands, and conventions for autonomo
 
 Project Relliq is a 4-Modality Synthetic Space Situational Awareness (SSA) sensor data generation pipeline. It simulates orbital space debris and satellites under realistic physical, atmospheric, and sensor constraints to produce synchronized datasets across Visible Optical, 14-bit Thermal LWIR, 3D LiDAR point clouds, and X-Band Radar Range-Doppler matrices.
 
+## Architecture & Dual-Track Simulation
+
+1. **Track 1: Blender Cycles 3D Physics Engine**: Headless Blender script (`standalone-generator/generate_debris_assets.py` or `relliq/generators/blender_generator.py`) rendering procedural ISRO CAD models (PSLV PS4, Cartosat-2, GSAT) and 32-step sub-frame motion shutter integration.
+2. **Track 2: High-Throughput Kinematic Generator (NumPy + OpenCV)**: Fast multi-threaded batch generator (`relliq/pipeline/sequential_generator.py` and `factor_grid.py`) synthesizing thousands of synchronized 4-modality frames without requiring Blender.
+
 ## Key Entry Points
 
 - Package root: `relliq/`
@@ -16,6 +21,8 @@ Project Relliq is a 4-Modality Synthetic Space Situational Awareness (SSA) senso
   - `relliq/generators/lidar_engine.py` (3D point cloud synthesis, ToF range jitter, reflectivity)
   - `relliq/generators/radar_engine.py` (2D Range-Doppler matrix power, Rayleigh noise, near-field clutter)
   - `relliq/generators/astrometry_engine.py` (Gaia DR3 cone querying, Besançon galactic density model, Sidereal / Rate tracking)
+  - `relliq/generators/blender_generator.py` (Headless Blender Cycles motion shutter generator)
+  - `relliq/generators/isro_assets.py` (Procedural ISRO 3D CAD models & PBR materials)
 - Pipeline Orchestrators:
   - `relliq/pipeline/sequential_generator.py` (5,800+ sequential frame generator across factor buckets)
   - `relliq/pipeline/factor_grid.py` (Stratified sampling matrix)

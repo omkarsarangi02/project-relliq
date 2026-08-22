@@ -23,7 +23,9 @@ keywords = [
     "thermal-lwir",
     "astrometry",
     "gaia-dr3",
-    "yolo11-obb"
+    "yolo11-obb",
+    "blender",
+    "opencv"
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
